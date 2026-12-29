@@ -196,6 +196,8 @@
               <th>Tanggal Start</th>
               <th>Deadline</th>
               <th>No. Job</th>
+              <th>Tanggal Onsite</th>
+              <th>Teknisi</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -247,7 +249,7 @@
       if (!Array.isArray(data) || data.length === 0) {
         tabelBody.innerHTML = `
           <tr class="empty-row">
-            <td colspan="7">Belum ada data di Google Sheets. Silakan isi form di samping.</td>
+            <td colspan="9">Belum ada data di Google Sheets. Silakan isi form di samping.</td>
           </tr>
         `;
         return;
@@ -262,6 +264,8 @@
           <td>${escapeHTML(formatTanggal(item.tanggalStart))}</td>
           <td>${escapeHTML(formatTanggal(item.deadline))}</td>
           <td>${escapeHTML(item.noJob)}</td>
+          <td>${escapeHTML(formatTanggal(item.tanggalOnsite))}</td>
+          <td>${escapeHTML(item.teknisi || "-")}</td>
           <td>
             <button type="button" class="btn-delete" data-id="${escapeHTML(item.id)}">Hapus</button>
           </td>
