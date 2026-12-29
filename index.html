@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form & Tabel dalam Satu Halaman</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: #f4f6f9;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 2.2fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 1.15rem;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 10px 14px;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background-color: #1d4ed8;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: #6b7280;
+      padding: 20px;
+    }
+
+    .btn-delete {
+      padding: 5px 10px;
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .btn-delete:hover {
+      background-color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Kolom Form -->
+    <div class="card">
+      <h2>Input Data</h2>
+      <form id="dataForm">
+        <div class="form-group">
+          <label for="nama">Nama</label>
+          <input type="text" id="nama" required placeholder="Contoh: Budi Santoso" />
+        </div>
+
+        <div class="form-group">
+          <label for="kategori">Kategori</label>
+          <select id="kategori" required>
+            <option value="">-- Pilih Kategori --</option>
+            <option value="Mandiri">Mandiri</option>
+            <option value="kombinasi">kombinasi</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tanggalStart">Tanggal Start</label>
+            <input type="date" id="tanggalStart" required />
+          </div>
+
+          <div class="form-group">
+            <label for="deadline">Deadline</label>
+            <input type="date" id="deadline" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noJob">No. Job</label>
+          <input type="text" id="noJob" required placeholder="Contoh: 2660000" />
+        </div>
+
+        <button type="submit" class="btn-submit">Tambah ke Tabel</button>
+      </form>
+    </div>
+
+    <!-- Kolom Tabel -->
+    <div class="card">
+      <h2>Daftar Data</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama</th>
+              <th>Kategori</th>
+              <th>Tanggal Start</th>
+              <th>Deadline</th>
+              <th>No. Job</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+    // Ganti dengan URL Web App dari Google Apps Script Anda
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNRQzet7AA2BNxXdPn5BWiCW9mOBerBpUsYfnpHWEpNodAvNUvTO8zDU-4Y2TfiBoR/exec";
+
+    const form = document.getElementById("dataForm");
+    const tabelBody = document.getElementById("tabelBody");
+    const tanggalStartInput = document.getElementById("tanggalStart");
+    const deadlineInput = document.getElementById("deadline");
+    const submitBtn = form.querySelector(".btn-submit");
+
+    function escapeHTML(teks) {
+      return String(teks ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatTanggal(isoDate) {
+      if (!isoDate) return "-";
+      const str = String(isoDate).slice(0, 10);
+      const parts = str.split("-");
+      if (parts.length !== 3) return str;
+      const [tahun, bulan, hari] = parts;
+      return `${hari}/${bulan}/${tahun}`;
+    }
+
+    function renderLoading(pesan = "Memuat data dari Google Sheets...") {
+      tabelBody.innerHTML = `
+        <tr class="empty-row">
+          <td colspan="7">${escapeHTML(pesan)}</td>
+        </tr>
+      `;
+    }
+
+    function renderTabel(data) {
+      tabelBody.innerHTML = "";
+
+      if (!Array.isArray(data) || data.length === 0) {
+        tabelBody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="7">Belum ada data di Google Sheets. Silakan isi form di samping.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      data.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${escapeHTML(item.nama)}</td>
+          <td>${escapeHTML(item.kategori)}</td>
+          <td>${escapeHTML(formatTanggal(item.tanggalStart))}</td>
+          <td>${escapeHTML(formatTanggal(item.deadline))}</td>
+          <td>${escapeHTML(item.noJob)}</td>
+          <td>
+            <button type="button" class="btn-delete" data-id="${escapeHTML(item.id)}">Hapus</button>
+          </td>
+        `;
+        tabelBody.appendChild(tr);
+      });
+    }
+
+    async function muatData() {
+      renderLoading();
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const json = await res.json();
+        renderTabel(json.data || []);
+      } catch (err) {
+        renderLoading("Gagal memuat data. Periksa URL Apps Script dan izin akses.");
+      }
+    }
+
+    tanggalStartInput.addEventListener("change", function () {
+      deadlineInput.min = tanggalStartInput.value;
+      if (deadlineInput.value && deadlineInput.value < tanggalStartInput.value) {
+        deadlineInput.value = tanggalStartInput.value;
+      }
+    });
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const kategori = document.getElementById("kategori").value;
+      const tanggalStart = tanggalStartInput.value;
+      const deadline = deadlineInput.value;
+      const noJob = document.getElementById("noJob").value.trim();
+
+      if (!nama || !kategori || !tanggalStart || !deadline || !noJob) return;
+
+      if (deadline < tanggalStart) {
+        alert("Deadline tidak boleh lebih awal dari Tanggal Start.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan...";
+
+      try {
+        // Menggunakan text/plain agar terhindar dari kendala preflight CORS pada Apps Script
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            id: String(Date.now()),
+            nama,
+            kategori,
+            tanggalStart,
+            deadline,
+            noJob
+          })
+        });
+
+        form.reset();
+        deadlineInput.removeAttribute("min");
+        document.getElementById("nama").focus();
+        await muatData();
+      } catch (err) {
+        alert("Gagal menyimpan data ke Google Sheets.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Tambah ke Tabel";
+      }
+    });
+
+    tabelBody.addEventListener("click", async function (event) {
+      if (!event.target.classList.contains("btn-delete")) return;
+
+      const idHapus = event.target.getAttribute("data-id");
+      const tombol = event.target;
+      tombol.disabled = true;
+      tombol.textContent = "...";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete",
+            id: idHapus
+          })
+        });
+        await muatData();
+      } catch (err) {
+        alert("Gagal menghapus data.");
+        tombol.disabled = false;
+        tombol.textContent = "Hapus";
+      }
+    });
+
+    muatData();
+  </script>
+</body>
+</html>
